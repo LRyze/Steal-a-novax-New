@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow a Garden 2</title>
+    <style>
+        /* --- Styles Généraux --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Helvetica Rounded', Arial, sans-serif;
+            transition: background 1.2s ease-in-out, border-color 1.2s ease-in-out, color 1.2s ease-in-out;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- Thèmes Dynamiques (Jour / Nuit) --- */
+        body.day-theme {
+            background: linear-gradient(180deg, #a1e3ff 0%, #eefcff 100%);
+            color: #222;
+        }
+        body.day-theme .card {
+            background: rgba(255, 255, 255, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+        body.day-theme .timer-box {
+            background: #ffffff;
+            color: #111;
+            border: 4px solid #333;
+        }
+        body.day-theme .sun { opacity: 1; }
+        body.day-theme .moon { opacity: 0; }
+
+        body.night-theme {
+            background: linear-gradient(180deg, #0f1123 0%, #1b203e 100%);
+            color: #fff;
+        }
+        body.night-theme .card {
+            background: rgba(20, 24, 46, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        body.night-theme .timer-box {
+            background: #ffffff;
+            color: #111;
+            border: 4px solid #222;
+        }
+        body.night-theme .sun { opacity: 0; }
+        body.night-theme .moon { opacity: 1; }
+
+        /* --- Grand Cercle de Rotation (8 secondes par tour complet) --- */
+        .sky-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 750px;
+            height: 750px;
+            margin-top: -375px;
+            margin-left: -375px;
+            border-radius: 50%;
+            z-index: 1;
+            animation: orbitRotation 8s linear infinite;
+            pointer-events: none;
+        }
+
+        /* Le Soleil */
+        .sun {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 95px;
+            height: 95px;
+            margin-left: -47.5px;
+            background: #ffcc00;
+            border-radius: 50%;
+            box-shadow: 0 0 45px #ffea00;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        /* La Lune */
+        .moon {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 85px;
+            height: 85px;
+            margin-left: -42.5px;
+            background: #e6e6fa;
+            border-radius: 50%;
+            box-shadow: 0 0 35px #ffffff;
+            transition: opacity 1.2s ease-in-out;
+        }
+
+        @keyframes orbitRotation {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- Conteneur Principal --- */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            width: 100%;
+            max-width: 650px;
+            padding: 20px;
+        }
+
+        /* --- Carré du Logo --- */
+        .card {
+            width: 100%;
+            max-width: 540px;
+            padding: 0;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            margin-bottom: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- Image du Logo --- */
+        .title-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* --- Compte à Rebours --- */
+        .countdown-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .timer-segment {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .timer-box {
+            font-size: 2.5rem;
+            font-weight: bold;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            box-shadow: 0 8px 0px #222;
+        }
+
+        .timer-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-top: 12px;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        .separator {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .ms-box {
+            background: #46b729 !important;
+            color: white !important;
+            box-shadow: 0 8px 0px #246313 !important;
+            border: 4px solid #246313 !important;
+        }
+
+        /* --- Boutons --- */
+        .buttons-container {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            max-width: 540px;
+            justify-content: center;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            border-radius: 18px;
+            box-shadow: 0 8px 0px rgba(0,0,0,0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+            cursor: pointer;
+            padding: 15px 20px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0px rgba(0,0,0,0.3);
+        }
+
+        .btn-discord {
+            background: #5865F2;
+            flex-grow: 2;
+            border: 4px solid #3c45a6;
+        }
+        .btn-discord span {
+            font-size: 0.75rem;
+            display: block;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .btn-roblox {
+            background: #0066ff;
+            flex-grow: 1;
+            border: 4px solid #0044aa;
+        }
+
+        .btn img, .btn svg {
+            width: 26px;
+            height: 26px;
+        }
+    </style>
+</head>
+<body class="day-theme">
+
+    <div class="sky-orbit">
+        <div class="sun"></div>
+        <div class="moon"></div>
+    </div>
+
+    <div class="container">
+        
+        <div class="card">
+            <img src="https://i.postimg.cc/C5KHgq6W/image.png" alt="Logo Grow a Garden 2" class="title-image">
+        </div>
+
+        <div class="countdown-container">
+            <div class="timer-segment">
+                <div class="timer-box" id="days">07</div>
+                <div class="timer-label">Days</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="timer-segment">
+                <div class="timer-box" id="hours">02</div>
+                <div class="timer-label">Hours</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="timer-segment">
+                <div class="timer-box" id="minutes">00</div>
+                <div class="timer-label">Min</div>
+            </div>
+            <div class="separator">:</div>
+            <div class="timer-segment">
+                <div class="timer-box" id="seconds">00</div>
+                <div class="timer-label">Sec</div>
+            </div>
+            <div class="separator">.</div>
+            <div class="timer-segment">
+                <div class="timer-box ms-box" id="ms">000</div>
+                <div class="timer-label">Ms</div>
+            </div>
+        </div>
+
+        <div class="buttons-container">
+            <a href="https://discord.gg/mERfvvpNx" target="_blank" class="btn btn-discord">
+                <img src="https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/636e0a6a49cf127bf92de1e2_icon_clyde_blurple_RGB.png" alt="Discord">
+                <div style="text-align: left;">
+                    Discord
+                    <span>Leaks, updates & giveaways</span>
+                </div>
+            </a>
+
+            <a href="https://www.roblox.com/fr/games/123193175079469/Steal-a-Novax" target="_blank" class="btn btn-roblox">
+                <svg width="24" height="24" viewBox="0 0 28 28" fill="white"><path d="M5.445 0L0 21.621l21.621 5.445 5.444-21.621L5.445 0zM17.41 15.344l-4.887-1.23 1.23-4.887 4.887 1.23-1.23 4.887z"/></svg>
+                Join
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        const body = document.body;
+
+        function checkTheme() {
+            const time = Date.now() % 8000;
+
+            if (time < 4000) {
+                if (!body.classList.contains('day-theme')) {
+                    body.classList.remove('night-theme');
+                    body.classList.add('day-theme');
+                }
+            } else { 
+                if (!body.classList.contains('night-theme')) {
+                    body.classList.remove('day-theme');
+                    body.classList.add('night-theme');
+                }
+            }
+            requestAnimationFrame(checkTheme);
+        }
+        requestAnimationFrame(checkTheme);
+
+        // --- NOUVEAU TIMER CONFIGURÉ SUR 7 JOURS ET 2 HEURES ---
+        let targetDate = new Date();
+        targetDate.setDate(targetDate.getDate() + 7); 
+        targetDate.setHours(targetDate.getHours() + 2); 
+        // Pas besoin de modifier les minutes et secondes car elles s'ajoutent à partir de 00 de base
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate.getTime() - now;
+
+            if (difference <= 0) {
+                document.getElementById('days').innerText = "00";
+                document.getElementById('hours').innerText = "00";
+                document.getElementById('minutes').innerText = "00";
+                document.getElementById('seconds').innerText = "00";
+                document.getElementById('ms').innerText = "000";
+                return;
+            }
+
+            const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((difference % (1000 * 60)) / 1000);
+            const ms = Math.floor(difference % 1000);
+
+            document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+            document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
+            document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+            
+            if (ms < 10) document.getElementById('ms').innerText = '00' + ms;
+            else if (ms < 100) document.getElementById('ms').innerText = '0' + ms;
+            else document.getElementById('ms').innerText = ms;
+        }
+
+        setInterval(updateCountdown, 33);
+    </script>
+</body>
+</html>
